@@ -11,6 +11,7 @@ import AppOverlays from "@/components/app-overlays";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(config.site || "https://rohitmaji.dev"),
   title: config.title,
   description: config.description.long,
   keywords: config.keywords,
@@ -59,11 +60,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={[inter.variable, montenegrinGothic.variable, "font-sans"].join(" ")} suppressHydrationWarning>
       <head>
-        <Script
-          defer
-          src={process.env.UMAMI_DOMAIN}
-          data-website-id={process.env.UMAMI_SITE_ID}
-        ></Script>
+        {process.env.UMAMI_DOMAIN && (
+          <Script
+            defer
+            src={process.env.UMAMI_DOMAIN}
+            data-website-id={process.env.UMAMI_SITE_ID}
+          />
+        )}
         {/* <Analytics /> */}
       </head>
       <body>
