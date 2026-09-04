@@ -5,7 +5,8 @@ import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import SectionWrapper from "../ui/section-wrapper";
 import { config } from "@/data/config";
-import { SiGithub, SiLinkedin, SiInstagram } from "react-icons/si";
+import { SiGithub, SiInstagram } from "react-icons/si";
+import { FaLinkedin } from "react-icons/fa";
 import Link from "next/link";
 import { Shield, Code2, Network, Lock } from "lucide-react";
 
@@ -171,7 +172,7 @@ const AboutSection = () => {
           >
             {[
               { href: config.social.github, Icon: SiGithub, label: "GitHub" },
-              { href: config.social.linkedin, Icon: SiLinkedin, label: "LinkedIn" },
+              { href: config.social.linkedin, Icon: FaLinkedin, label: "LinkedIn" },
               { href: config.social.instagram, Icon: SiInstagram, label: "Instagram" },
             ].map(({ href, Icon, label }) => (
               <Link
