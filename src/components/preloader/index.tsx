@@ -41,28 +41,32 @@ function Preloader({ children, disabled = false }: PreloaderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadingPercent, setLoadingPercent] = useState(0);
   const loadingTween = useRef<gsap.core.Tween>();
+  const loadingPercentRef = useRef<{ value: number }>({ value: 0 });
 
   const bypassLoading = () => {
     loadingTween.current?.progress(0.99).kill();
     setLoadingPercent(100);
     setIsLoading(false);
-    // console.log("killed", loadingTween.current);
   };
-  const loadingPercentRef = useRef<{ value: number }>({ value: 0 });
+
   useEffect(() => {
     loadingTween.current = gsap.to(loadingPercentRef.current, {
       value: 100,
       duration: LOADING_TIME,
-      ease: "slow(0.7,0.7,false)",
+      ease: "power2.inOut",
       onUpdate: () => {
         setLoadingPercent(loadingPercentRef.current.value);
       },
       onComplete: () => {
         setIsLoading(false);
-        // observe: this change has not been observed for errors.
-        // window.scrollTo(0, 0);
       },
     });
+
+    const fallbackTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, (LOADING_TIME + 0.5) * 1000);
+
+    return () => clearTimeout(fallbackTimer);
   }, []);
 
   return (

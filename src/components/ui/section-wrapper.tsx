@@ -10,13 +10,22 @@ interface SectionWrapperProps extends React.HTMLAttributes<HTMLElement> {
 
 const SectionWrapper = ({ id, className, children, ...props }: SectionWrapperProps) => {
   const containerRef = useRef<HTMLElement>(null);
+  const isHero = id === "hero";
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start end", "end start"],
+    offset: isHero ? ["start start", "end start"] : ["start end", "end start"],
   });
 
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.8, 1, 1, 0.8]);
+  const opacity = useTransform(
+    scrollYProgress,
+    isHero ? [0, 0.7, 1] : [0, 0.2, 0.8, 1],
+    isHero ? [1, 1, 0] : [0, 1, 1, 0]
+  );
+  const scale = useTransform(
+    scrollYProgress,
+    isHero ? [0, 0.7, 1] : [0, 0.2, 0.8, 1],
+    isHero ? [1, 1, 0.8] : [0.8, 1, 1, 0.8]
+  );
 
   return (
     <section
