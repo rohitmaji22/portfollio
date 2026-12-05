@@ -34,7 +34,7 @@ const links: Link[] = [
   {
     title: 'Contact',
     href: '/#contact',
-    thumbnail: '/assets/nav-link-previews/contact.png'
+    thumbnail: '/assets/nav-link-previews/contact.jpg'
   }
 ];
 

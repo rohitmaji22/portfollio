@@ -410,6 +410,19 @@ export type Experience = {
 
 export const EXPERIENCE: Experience[] = [
   {
+    id: 5,
+    startDate: "Nov 2026",
+    endDate: "Present",
+    title: "Real-Time SOC Project Intern",
+    company: "ElevanceSkills",
+    description: [
+      "Building a Real-Time Security Operations Center (SOC) project as part of the ElevanceSkills Internship Program.",
+      "Completed 100% of the training curriculum and executing 6 assigned practical SOC implementation tasks.",
+      "Developing hands-on threat monitoring, log analysis, and security incident reporting workflows.",
+    ],
+    skills: [],
+  },
+  {
     id: 1,
     startDate: "Jan 2025",
     endDate: "Mar 2025",

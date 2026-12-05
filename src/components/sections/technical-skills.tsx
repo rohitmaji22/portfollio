@@ -135,9 +135,6 @@ const SkillTag = ({
         hover:border-current hover:bg-white/10 transition-all cursor-default select-none`}
       style={{ "--tw-text-opacity": 1 } as React.CSSProperties}
     >
-      <span
-        className={`w-1.5 h-1.5 rounded-full mr-2 ${iconColor.replace("text-", "bg-")}`}
-      />
       {skill}
     </motion.span>
   );
@@ -216,7 +213,7 @@ const TechnicalSkillsSection = () => {
   return (
     <SectionWrapper
       id="technical-skills"
-      className="w-full py-24 bg-slate-950/50"
+      className="w-full min-h-screen flex flex-col justify-center py-28 md:py-36 my-20 md:my-32 bg-slate-950/50"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Header */}

@@ -7,6 +7,7 @@ import {
   ModalContent,
   ModalFooter,
   ModalTrigger,
+  useModal,
 } from "../ui/animated-modal";
 import { FloatingDock } from "../ui/floating-dock";
 import Link from "next/link";
@@ -20,7 +21,7 @@ import SectionWrapper from "../ui/section-wrapper";
 
 const ProjectsSection = () => {
   return (
-    <SectionWrapper id="projects" className="max-w-7xl mx-auto md:h-[100vh]">
+    <SectionWrapper id="projects" className="max-w-7xl mx-auto py-28 md:py-36 md:min-h-[100vh]">
       <SectionHeader id='projects' title="Projects" />
       <div className="grid grid-cols-1 md:grid-cols-3">
         {projects.map((project, index) => (
@@ -63,14 +64,7 @@ const Modall = ({ project }: { project: Project }) => {
             </ModalContent>
           </SmoothScroll>
           <ModalFooter className="gap-4">
-            <button className="px-2 py-1 bg-gray-200 text-black dark:bg-black dark:border-black dark:text-white border border-gray-300 rounded-md text-sm w-28">
-              Cancel
-            </button>
-            <Link href={project.live} target="_blank">
-              <button className="bg-black text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black w-28">
-                Visit
-              </button>
-            </Link>
+            <ModalFooterActions project={project} />
           </ModalFooter>
         </ModalBody>
       </Modal>
@@ -79,6 +73,33 @@ const Modall = ({ project }: { project: Project }) => {
 };
 export default ProjectsSection;
 
+const ModalFooterActions = ({ project }: { project: Project }) => {
+  const { setOpen } = useModal();
+  const hasLiveUrl = Boolean(project.live && project.live !== "#");
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(false)}
+        className="px-2 py-1 bg-gray-200 text-black dark:bg-black dark:border-black dark:text-white border border-gray-300 rounded-md text-sm w-28"
+      >
+        Cancel
+      </button>
+      {hasLiveUrl && (
+        <Link href={project.live} target="_blank">
+          <button
+            type="button"
+            className="bg-black text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black w-28"
+          >
+            Visit
+          </button>
+        </Link>
+      )}
+    </>
+  );
+};
+
 const ProjectContents = ({ project }: { project: Project }) => {
   return (
     <>
@@ -86,14 +107,14 @@ const ProjectContents = ({ project }: { project: Project }) => {
         {project.title}
       </h4>
       <div className="flex flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
-        <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
-          <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
-            Frontend
-          </p>
-          {project.skills.frontend?.length > 0 && (
+        {project.skills.frontend?.length > 0 && (
+          <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
+            <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
+              Frontend
+            </p>
             <FloatingDock items={project.skills.frontend} />
-          )}
-        </div>
+          </div>
+        )}
         {project.skills.backend?.length > 0 && (
           <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
             <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
