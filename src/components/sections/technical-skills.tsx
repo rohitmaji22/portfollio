@@ -1,267 +1,139 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
+import SceneBoundary from "@/components/SceneBoundary";
+import SphereFallback from "@/components/SphereFallback";
 import SectionWrapper from "../ui/section-wrapper";
-import {
-  Shield,
-  Wrench,
-  Code2,
-  Brain,
-  Database,
-  Monitor,
-} from "lucide-react";
+import { useHeroAnimation } from "@/hooks/useHeroAnimation";
+import { useKeyboardInput } from "@/hooks/useKeyboardInput";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { input } from "@/lib/input";
+import { CATEGORIES } from "@/lib/tech";
+import { hasWebGL } from "@/lib/webgl";
 
-const skillCategories = [
-  {
-    id: "cybersecurity",
-    label: "Cybersecurity",
-    icon: Shield,
-    color: "from-cyan-500 to-blue-600",
-    glow: "rgba(6,182,212,0.15)",
-    border: "border-cyan-500/30",
-    iconBg: "bg-cyan-500/10",
-    iconColor: "text-cyan-400",
-    skills: [
-      "Ethical Hacking",
-      "Vulnerability Assessment",
-      "Network Security",
-      "Wi-Fi Security",
-    ],
-  },
-  {
-    id: "tools",
-    label: "Security Tools",
-    icon: Wrench,
-    color: "from-violet-500 to-purple-700",
-    glow: "rgba(139,92,246,0.15)",
-    border: "border-violet-500/30",
-    iconBg: "bg-violet-500/10",
-    iconColor: "text-violet-400",
-    skills: [
-      "Kali Linux",
-      "Wireshark",
-      "Nmap",
-      "Metasploit",
-      "Burp Suite",
-      "Parrot OS",
-      "Ubuntu",
-    ],
-  },
-  {
-    id: "programming",
-    label: "Programming",
-    icon: Code2,
-    color: "from-emerald-500 to-teal-600",
-    glow: "rgba(16,185,129,0.15)",
-    border: "border-emerald-500/30",
-    iconBg: "bg-emerald-500/10",
-    iconColor: "text-emerald-400",
-    skills: ["Python", "Java", "C", "C++", "JavaScript", "HTML", "CSS", "SQL"],
-  },
-  {
-    id: "ml",
-    label: "ML / Data",
-    icon: Brain,
-    color: "from-orange-500 to-rose-600",
-    glow: "rgba(249,115,22,0.15)",
-    border: "border-orange-500/30",
-    iconBg: "bg-orange-500/10",
-    iconColor: "text-orange-400",
-    skills: [
-      "Scikit-learn",
-      "Pandas",
-      "NumPy",
-      "Matplotlib",
-      "Google Colab",
-      "KNIME",
-      "MATLAB",
-    ],
-  },
-  {
-    id: "databases",
-    label: "Databases",
-    icon: Database,
-    color: "from-sky-500 to-indigo-600",
-    glow: "rgba(14,165,233,0.15)",
-    border: "border-sky-500/30",
-    iconBg: "bg-sky-500/10",
-    iconColor: "text-sky-400",
-    skills: ["MySQL", "Oracle", "MongoDB"],
-  },
-  {
-    id: "platforms",
-    label: "Platforms / Tools",
-    icon: Monitor,
-    color: "from-pink-500 to-fuchsia-600",
-    glow: "rgba(236,72,153,0.15)",
-    border: "border-pink-500/30",
-    iconBg: "bg-pink-500/10",
-    iconColor: "text-pink-400",
-    skills: [
-      "Linux",
-      "Windows",
-      "GitHub",
-      "VS Code",
-      "GCP",
-      "PlatformIO",
-      "Arduino",
-      "Microsoft Office",
-      "Looker",
-    ],
-  },
-];
-
-const SkillTag = ({
-  skill,
-  delay,
-  iconColor,
-}: {
-  skill: string;
-  delay: number;
-  iconColor: string;
-}) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true });
-
-  return (
-    <motion.span
-      ref={ref}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-      transition={{ duration: 0.35, delay, ease: "backOut" }}
-      className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium
-        bg-white/5 border border-white/10 text-slate-300
-        hover:border-current hover:bg-white/10 transition-all cursor-default select-none`}
-      style={{ "--tw-text-opacity": 1 } as React.CSSProperties}
-    >
-      {skill}
-    </motion.span>
-  );
-};
-
-const CategoryCard = ({
-  category,
-  index,
-}: {
-  category: (typeof skillCategories)[0];
-  index: number;
-}) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{
-        duration: 0.6,
-        delay: index * 0.1,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={`relative rounded-2xl border ${category.border} bg-slate-900/60 backdrop-blur-sm overflow-hidden group hover:scale-[1.02] transition-transform duration-300`}
-      style={{ boxShadow: `0 0 40px ${category.glow}` }}
-    >
-      {/* Top gradient bar */}
-      <div className={`h-1 w-full bg-gradient-to-r ${category.color}`} />
-
-      {/* Subtle bg glow on hover */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{
-          background: `radial-gradient(ellipse at top left, ${category.glow} 0%, transparent 70%)`,
-        }}
-      />
-
-      <div className="p-6">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-5">
-          <div
-            className={`p-2.5 rounded-xl ${category.iconBg} border ${category.border}`}
-          >
-            <category.icon size={18} className={category.iconColor} />
-          </div>
-          <h3 className="text-white font-bold text-lg tracking-tight">
-            {category.label}
-          </h3>
-          <span className="ml-auto text-xs font-mono text-slate-500 bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-            {category.skills.length} skills
-          </span>
-        </div>
-
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2">
-          {category.skills.map((skill, i) => (
-            <SkillTag
-              key={skill}
-              skill={skill}
-              delay={index * 0.08 + i * 0.05}
-              iconColor={category.iconColor}
-            />
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
+// Three.js and the physics engine are only downloaded in the browser, after the page is readable
+const TechStack3D = dynamic(() => import("@/components/TechStack3D"), { ssr: false });
 
 const TechnicalSkillsSection = () => {
-  const headingRef = useRef<HTMLDivElement>(null);
-  const isHeadingInView = useInView(headingRef, { once: true });
+  const root = useRef<HTMLDivElement>(null);
+  const visible = useRef(false);
+  const [active, setActive] = useState(false);
+  const [webgl, setWebgl] = useState<boolean | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  useHeroAnimation(root, reducedMotion);
+  useKeyboardInput(visible);
+
+  useEffect(() => setWebgl(hasWebGL()), []);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.intersectionRatio > 0.35;
+        setActive(entry.isIntersecting);
+      },
+      { threshold: [0, 0.35] }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <SectionWrapper
       id="technical-skills"
-      className="w-full min-h-screen flex flex-col justify-center py-28 md:py-36 my-20 md:my-32 bg-slate-950/50"
+      className="w-full min-h-screen my-16 md:my-24 bg-transparent"
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* Header */}
-        <div ref={headingRef} className="text-center mb-16">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-cyan-500 text-sm font-mono font-semibold tracking-widest uppercase mb-3"
-          >
-            — What I Work With
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-4xl md:text-5xl font-bold text-white mb-4"
-          >
-            Technical{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-              Skills
-            </span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-slate-400 text-base md:text-lg max-w-xl mx-auto"
-          >
-            A curated set of tools, languages, and platforms I use to build
-            secure and scalable solutions.
-          </motion.p>
-
-          {/* Decorative divider */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={isHeadingInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            className="mt-8 mx-auto w-24 h-px bg-gradient-to-r from-transparent via-cyan-500 to-transparent"
-          />
+      <div
+        ref={root}
+        className="relative min-h-svh w-full overflow-hidden flex flex-col justify-between py-20 md:py-24"
+      >
+        {/* Full-screen 3D Physics Spheres */}
+        <div className="absolute inset-0">
+          {webgl === false && <SphereFallback />}
+          {webgl && (
+            <SceneBoundary fallback={<SphereFallback />}>
+              <TechStack3D active={active} reducedMotion={reducedMotion} />
+            </SceneBoundary>
+          )}
         </div>
 
-        {/* Cards grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {skillCategories.map((cat, i) => (
-            <CategoryCard key={cat.id} category={cat} index={i} />
-          ))}
+        {/* Section headline */}
+        <h2
+          data-headline
+          aria-label="My tech stack"
+          className="pointer-events-none relative z-10 text-center font-black tracking-tight text-slate-200/90 leading-[0.9] text-[clamp(2.5rem,6vw,4.75rem)] select-none px-4"
+        >
+          <span data-line aria-hidden className="inline-block mr-3">
+            MY TECH
+          </span>
+          <span data-line aria-hidden className="inline-block">
+            STACK
+          </span>
+        </h2>
+
+        {/* Left-side tech stack list (overlaid on full-screen canvas, no scrollbar) */}
+        <div className="pointer-events-none relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10 my-auto py-8">
+          <div className="pointer-events-auto flex flex-col gap-3.5 max-w-md">
+            {CATEGORIES.map((c) => (
+              <div key={c.id} className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    input.poke = `${c.id}:`;
+                  }}
+                  className="inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300 hover:text-white transition-colors"
+                >
+                  <span
+                    aria-hidden
+                    className="size-2 rounded-full"
+                    style={{ background: c.accent, boxShadow: `0 0 8px ${c.accent}` }}
+                  />
+                  {c.title}
+                </button>
+                <div className="flex flex-wrap gap-1.5">
+                  {c.skills.map((s) => (
+                    <button
+                      key={s.name}
+                      type="button"
+                      onClick={() => {
+                        if (s.icon) input.poke = `${c.id}:${s.name}`;
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95"
+                    >
+                      <span
+                        aria-hidden
+                        className="size-1.5 rounded-full"
+                        style={{ background: c.accent }}
+                      />
+                      {s.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
+
+        {/* Bottom Scatter button */}
+        {webgl !== false && (
+          <div className="pointer-events-none relative z-10 flex justify-center px-6">
+            <button
+              type="button"
+              onClick={() => input.burst++}
+              className="pointer-events-auto group inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-white/5 px-5 py-2 text-xs font-semibold tracking-wide text-slate-200 backdrop-blur-md shadow-lg shadow-cyan-500/10 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:bg-cyan-500/15 hover:text-white hover:shadow-cyan-500/25 active:scale-95"
+            >
+              <Sparkles
+                className="size-3.5 text-cyan-400 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                aria-hidden
+              />
+              Scatter
+            </button>
+          </div>
+        )}
       </div>
     </SectionWrapper>
   );

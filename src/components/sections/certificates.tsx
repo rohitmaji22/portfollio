@@ -30,7 +30,7 @@ const badgeColors: Record<string, string> = {
 };
 
 function CertCard({ cert, index }: { cert: Certificate; index: number }) {
-  const viewUrl = `https://drive.google.com/file/d/${cert.driveId}/view`;
+  const viewUrl = cert.file;
   const colorClass = categoryColors[cert.category] ?? "from-slate-500/20 to-slate-400/10 border-slate-500/30 text-slate-400";
   const badgeClass = badgeColors[cert.category] ?? "bg-slate-500/10 text-slate-400 border-slate-500/20";
 
